@@ -7,6 +7,8 @@ on:
 
 permissions:
   contents: write
+  id-token: write
+  attestations: write
 
 jobs:
   release:
@@ -31,6 +33,15 @@ jobs:
             echo "Tag $TAG does not match manifest version $VERSION"
             exit 1
           fi
+
+      # Lets anyone verify that main.js came out of this repository's build.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: |
+            main.js
+            manifest.json
+            styles.css
 
       - name: Create release
         env:

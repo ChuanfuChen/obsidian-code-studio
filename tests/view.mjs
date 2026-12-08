@@ -53,6 +53,18 @@ proto.empty = function () {
 proto.setText = function (text) {
 	this.textContent = text;
 };
+proto.setCssProps = function (props) {
+	for (const [name, value] of Object.entries(props ?? {})) {
+		if (value === null || value === undefined || value === "") this.style.removeProperty(name);
+		else this.style.setProperty(name, String(value));
+	}
+};
+proto.setCssStyles = function (styles) {
+	for (const [name, value] of Object.entries(styles ?? {})) {
+		if (value === null || value === undefined || value === "") this.style.removeProperty(name);
+		else this.style.setProperty(name, String(value));
+	}
+};
 proto.addClass = function (...classes) {
 	this.classList.add(...classes);
 };

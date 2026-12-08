@@ -1,6 +1,7 @@
 /**
- * Tiny bilingual helper. Obsidian stores the interface language in
- * localStorage("language"); we read it once and cache it.
+ * Tiny bilingual helper. Obsidian mirrors the interface language into the moment
+ * locale (`en-gb`, `zh-cn`, ...), which any window can read without touching
+ * browser storage — plugin state belongs in `loadData`/`saveData` instead.
  */
 export type Lang = "en" | "zh";
 
@@ -8,13 +9,8 @@ let cached: Lang | null = null;
 
 export function uiLang(): Lang {
 	if (cached) return cached;
-	let raw = "en";
-	try {
-		raw = window.localStorage.getItem("language") ?? "en";
-	} catch {
-		/* storage can be unavailable in restricted contexts */
-	}
-	cached = raw.toLowerCase().startsWith("zh") ? "zh" : "en";
+	const locale = (window as unknown as { moment?: { locale?: () => string } }).moment?.locale?.() ?? "en";
+	cached = locale.toLowerCase().startsWith("zh") ? "zh" : "en";
 	return cached;
 }
 

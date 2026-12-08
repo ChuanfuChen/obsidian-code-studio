@@ -135,7 +135,7 @@ export function mountArchiveFrame(parent: HTMLElement, doc: string, options: Fra
 	// is what lets us tidy the layout; scripts stay blocked by the CSP as well.
 	frame.setAttribute("sandbox", "allow-same-origin");
 	frame.setAttribute("referrerpolicy", "no-referrer");
-	if (options.height) frame.style.height = `${options.height}px`;
+	if (options.height) frame.setCssStyles({ height: `${options.height}px` });
 
 	let objectUrl: string | null = URL.createObjectURL(new Blob([doc], { type: "text/html" }));
 	frame.setAttribute("src", objectUrl);
@@ -146,7 +146,7 @@ export function mountArchiveFrame(parent: HTMLElement, doc: string, options: Fra
 			const inner = frame.contentDocument;
 			if (!inner?.documentElement) return;
 			const height = Math.min(inner.documentElement.scrollHeight, 200000);
-			if (height > 0) frame.style.height = `${height}px`;
+			if (height > 0) frame.setCssStyles({ height: `${height}px` });
 			options.onReady?.({ height });
 		} catch {
 			/* opaque origin: nothing to tidy, the frame keeps its CSS height */
@@ -181,6 +181,31 @@ export function mountArchiveFrame(parent: HTMLElement, doc: string, options: Fra
 	};
 }
 
+const HIDDEN_ATTRIBUTE = "data-code-studio-hidden";
+const TIDY_STYLE_ATTRIBUTE = "data-code-studio-tidy";
+
+/**
+ * Release the scroll lock a captured page may still be carrying.
+ *
+ * A page saved while a dialog was open usually has `overflow: hidden` on both
+ * <html> and <body>, so the frame would show a single screenful and nothing else.
+ * Obsidian's UI code is expected to style elements through classes rather than
+ * inline styles, and the same discipline keeps the archived page's own CSS intact:
+ * one appended stylesheet does the work, and the rules that hide leftover overlays
+ * are declared here instead of being written onto each element.
+ */
+function unlockScroll(doc: Document): void {
+	if (doc.querySelector(`style[${TIDY_STYLE_ATTRIBUTE}]`)) return;
+	const style = doc.createElement("style");
+	style.setAttribute(TIDY_STYLE_ATTRIBUTE, "");
+	style.textContent = [
+		"html{overflow-y:auto!important;height:auto!important}",
+		"body{overflow:auto!important;padding-right:0!important}",
+		`[${HIDDEN_ATTRIBUTE}]{display:none!important}`,
+	].join("\n");
+	(doc.head ?? doc.documentElement).appendChild(style);
+}
+
 /**
  * Undo what a captured modal did to the page it was covering.
  *
@@ -199,10 +224,7 @@ export function tidyArchivedDocument(doc: Document): void {
 	const width = root.clientWidth || view.innerWidth || 800;
 	const height = root.clientHeight || view.innerHeight || 600;
 
-	body.style.setProperty("overflow", "auto", "important");
-	body.style.setProperty("padding-right", "0", "important");
-	root.style.setProperty("overflow-y", "auto", "important");
-	root.style.setProperty("height", "auto", "important");
+	unlockScroll(doc);
 
 	const textLength = (body.textContent ?? "").length;
 	const candidates = Array.from(body.querySelectorAll<HTMLElement>("div, section, aside, dialog, form"));
@@ -222,7 +244,8 @@ export function tidyArchivedDocument(doc: Document): void {
 		const ownText = (element.textContent ?? "").length;
 		if (textLength > 0 && ownText > textLength * 0.4) continue;
 
-		element.style.setProperty("display", "none", "important");
+		// Attribute rather than an inline style; the rule lives in `unlockScroll`.
+		element.setAttribute(HIDDEN_ATTRIBUTE, "");
 	}
 }
 

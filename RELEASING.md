@@ -17,7 +17,7 @@ npm test          # API stub smoke tests + jsdom view tests
 ```bash
 git init
 git add .
-git commit -m "Code Studio 1.3.1"
+git commit -m "Code Studio 1.3.2"
 git branch -M main
 git remote add origin https://github.com/ChuanfuChen/obsidian-code-studio.git
 git push -u origin main
@@ -34,16 +34,16 @@ Before the first push, check:
 The tag **must equal** `manifest.json`'s `version`, with no `v` prefix:
 
 ```bash
-git tag 1.3.1
-git push origin 1.3.1
+git tag 1.3.2
+git push origin 1.3.2
 ```
 
 The workflow in `.github/workflows/release.yml` then builds `main.js` and attaches `main.js`, `manifest.json` and `styles.css` to a draft release. Publish the draft, or do it by hand:
 
 ```bash
 npm run build
-gh release create 1.3.1 main.js manifest.json styles.css \
-  --title "1.3.1" --notes-file CHANGELOG.md
+gh release create 1.3.2 main.js manifest.json styles.css \
+  --title "1.3.2" --notes-file CHANGELOG.md
 ```
 
 `versions.json` stays in the repository — it is not a release asset.

@@ -361,7 +361,7 @@ export class CodeStudioView extends TextFileView {
 
 	private applyChrome(): void {
 		const settings = this.plugin.settings;
-		this.rootEl.style.setProperty("--cs-font-size", `${settings.fontSize}px`);
+		this.rootEl.setCssProps({ "--cs-font-size": `${settings.fontSize}px` });
 		this.runButton.toggle(settings.runEnabled && canExecute());
 		this.updateChrome();
 	}
