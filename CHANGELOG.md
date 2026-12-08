@@ -2,6 +2,30 @@
 
 All notable changes to Code Studio are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.2] — 2026-12-08
+
+First release to pass the community review bot. Behaviour is unchanged; the fixes are
+about how the plugin touches the DOM and stores state.
+
+### Fixed
+
+- **Review error: "Sets styles directly instead of using CSS classes, setCssProps, or
+  setCssStyles."** The reader used to write `!important` rules onto the archived page's
+  `<html>` and `<body>` element by element. It now appends one small stylesheet to the
+  captured document, and leftover overlays are hidden through a
+  `data-code-studio-hidden` attribute instead of a per-element inline style. Frame
+  heights and the editor font-size variable go through `setCssStyles` / `setCssProps`.
+- **Review error: heading created as a raw HTML element in settings.** The settings pane
+  now uses `new Setting(containerEl).setName(...).setHeading()`, and the language count
+  moved into a `setDesc` item.
+- **Review warning: unnecessary type assertion** on the resolved link target in
+  `embed-cm.ts`.
+- **Review recommendation: `localStorage`.** The interface language is read from the
+  moment locale (which Obsidian keeps in sync with the language setting) instead of
+  browser storage.
+- Release assets are now covered by a GitHub build provenance attestation, so
+  `main.js` can be verified against the commit that produced it.
+
 ## [1.3.1] — 2026-12-08
 
 ### Fixed

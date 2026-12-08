@@ -49,6 +49,18 @@ proto.empty = function () {
 proto.addClass = function (...names) {
 	for (const name of names) this.classList.add(name);
 };
+proto.setCssProps = function (props) {
+	for (const [name, value] of Object.entries(props ?? {})) {
+		if (value === null || value === undefined || value === "") this.style.removeProperty(name);
+		else this.style.setProperty(name, String(value));
+	}
+};
+proto.setCssStyles = function (styles) {
+	for (const [name, value] of Object.entries(styles ?? {})) {
+		if (value === null || value === undefined || value === "") this.style.removeProperty(name);
+		else this.style.setProperty(name, String(value));
+	}
+};
 proto.createEl = function (tag, options = {}) {
 	const el = document.createElement(tag);
 	if (options.cls) el.className = options.cls;

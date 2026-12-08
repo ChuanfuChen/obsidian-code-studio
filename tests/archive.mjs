@@ -54,6 +54,18 @@ proto.setText = function (text) {
 proto.removeClass = function (...classes) {
 	this.classList.remove(...classes);
 };
+proto.setCssProps = function (props) {
+	for (const [name, value] of Object.entries(props ?? {})) {
+		if (value === null || value === undefined || value === "") this.style.removeProperty(name);
+		else this.style.setProperty(name, String(value));
+	}
+};
+proto.setCssStyles = function (styles) {
+	for (const [name, value] of Object.entries(styles ?? {})) {
+		if (value === null || value === undefined || value === "") this.style.removeProperty(name);
+		else this.style.setProperty(name, String(value));
+	}
+};
 proto.addClass = function (...classes) {
 	this.classList.add(...classes);
 };
@@ -397,9 +409,13 @@ test("reader tidy releases the scroll lock a captured modal left behind", () => 
 	const doc = local.window.document;
 	doc.body.style.overflow = "hidden";
 	archiveRender.tidyArchivedDocument(doc);
-	assert.equal(doc.body.style.getPropertyValue("overflow"), "auto");
-	assert.equal(doc.body.style.getPropertyPriority("overflow"), "important");
-	assert.equal(doc.documentElement.style.getPropertyValue("overflow-y"), "auto");
+
+	// The lock is released through an injected stylesheet; the archived page keeps
+	// whatever inline styles it shipped with.
+	const rules = doc.querySelector("style[data-code-studio-tidy]")?.textContent ?? "";
+	assert.match(rules, /html\{overflow-y:auto!important/);
+	assert.match(rules, /body\{overflow:auto!important/);
+	assert.equal(doc.body.style.overflow, "hidden", "inline style of the saved page is untouched");
 });
 
 test("an embed renders a header and a frame with the configured height", async () => {

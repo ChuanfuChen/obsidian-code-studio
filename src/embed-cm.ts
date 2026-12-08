@@ -19,7 +19,7 @@
 import { ViewPlugin } from "@codemirror/view";
 import type { EditorView, ViewUpdate } from "@codemirror/view";
 import { editorLivePreviewField } from "obsidian";
-import type { App, TFile } from "obsidian";
+import type { App } from "obsidian";
 import type { Extension } from "@codemirror/state";
 
 import { ARCHIVE_EXTENSIONS } from "./constants";
@@ -77,7 +77,7 @@ export function attachEmbeds(
 		if (!file) continue;
 		try {
 			element.addClass("cs-embed-host");
-			disposers.set(element, renderArchiveEmbed(element, app, plugin, file as TFile));
+			disposers.set(element, renderArchiveEmbed(element, app, plugin, file));
 		} catch (error) {
 			console.error("Code Studio: could not mount saved-page embed", error);
 		}

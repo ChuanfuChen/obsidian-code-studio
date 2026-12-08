@@ -27,14 +27,13 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 		const { containerEl } = this;
 		containerEl.empty();
 
-		containerEl.createEl("h2", { text: t("Code Studio", "Code Studio") });
-		containerEl.createEl("p", {
-			cls: "setting-item-description",
-			text: t(
+		new Setting(containerEl).setName(t("Code Studio", "Code Studio")).setHeading();
+		new Setting(containerEl).setDesc(
+			t(
 				`Highlighting is available for ${supportedLanguageLabels().length} languages. Scripts run only in the desktop app.`,
 				`共支持 ${supportedLanguageLabels().length} 种语言的语法高亮。脚本仅在桌面版中运行。`,
 			),
-		});
+		);
 
 		new Setting(containerEl)
 			.setName(t("File extensions", "文件扩展名"))
