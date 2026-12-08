@@ -258,6 +258,7 @@ export function codeEmbedCreator(app: App, plugin: CodeStudioPlugin) {
 
 export class CodeEmbedChild extends MarkdownRenderChild {
 	private dispose: (() => void) | null = null;
+	private started = false;
 
 	constructor(
 		containerEl: HTMLElement,
@@ -270,6 +271,23 @@ export class CodeEmbedChild extends MarkdownRenderChild {
 	}
 
 	onload(): void {
+		this.mount();
+	}
+
+	/**
+	 * Obsidian's embed contract is stricter than `MarkdownRenderChild` suggests: after
+	 * `addChild(child)` the renderer calls `child.loadFile()` and does not guard it. A
+	 * component without that method throws inside the editor widget, and the whole note
+	 * fails to open rather than just the embed. Rendering here keeps both call sites
+	 * (`onload` from a post-processor, `loadFile` from the embed registry) working.
+	 */
+	loadFile(): void {
+		this.mount();
+	}
+
+	private mount(): void {
+		if (this.started) return;
+		this.started = true;
 		// Whoever got here first keeps the element.
 		if (this.containerEl.querySelector(".cs-embed-bar, iframe, .html-embed-iframe-container")) {
 			return;

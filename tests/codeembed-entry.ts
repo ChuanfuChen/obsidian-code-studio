@@ -5,6 +5,7 @@
 export {
 	CODE_EMBED_MARK,
 	CodeEmbedChild,
+	codeEmbedCreator,
 	handleCodeEmbed,
 	parseLineRange,
 	paintCode,

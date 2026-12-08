@@ -100,6 +100,7 @@ await build({
 const {
 	CODE_EMBED_MARK,
 	CodeEmbedChild,
+	codeEmbedCreator,
 	handleCodeEmbed,
 	parseLineRange,
 	renderCodeEmbed,
@@ -246,6 +247,29 @@ await test("a broken read shows the error instead of an empty box", async () => 
 	} finally {
 		console.error = capture;
 	}
+	el.remove();
+});
+
+await test("the embed registry contract is honoured: the child renders on loadFile", async () => {
+	// Obsidian calls `addChild(child)` and then `child.loadFile()` without any guard, so a
+	// child that only renders in `onload` throws inside the editor widget and takes the
+	// whole note down with it. This is that exact call path.
+	const el = host();
+	const creator = codeEmbedCreator(app, plugin);
+	const child = creator({ containerEl: el }, file, "");
+	assert.ok(child instanceof CodeEmbedChild);
+	assert.equal(typeof child.loadFile, "function", "loadFile is missing, Obsidian will throw");
+
+	child.loadFile();
+	await tick();
+	assert.ok(el.querySelector(".cs-embed-bar"), "loadFile alone did not paint the embed");
+	assert.equal(el.querySelectorAll(".cs-embed-bar").length, 1);
+
+	// Both entry points ran: still a single embed, not two stacked ones.
+	child.onload();
+	await tick();
+	assert.equal(el.querySelectorAll(".cs-embed-bar").length, 1, "onload painted a second copy");
+	child.onunload();
 	el.remove();
 });
 

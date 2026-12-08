@@ -2,6 +2,23 @@
 
 All notable changes to Code Studio are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] — 2026-12-08
+
+Fix: a note containing a code embed would not open at all.
+
+### Fixed
+
+- Obsidian's embed contract requires the component returned by an embed creator to
+  expose `loadFile()`; it calls it right after `addChild()` without any guard. The
+  code-embed component only rendered in `onload()`, so the call threw inside the
+  editor widget and took the whole note down — clicking the note showed
+  `Failed to open ""` and nothing rendered. It now renders from `loadFile()`, with
+  `onload()` kept for the reading-view post-processor and a one-shot guard so the two
+  entry points cannot stack two embeds in the same container.
+- Added a regression test that walks the exact registry path (creator →
+  `loadFile()`), which the previous suite skipped because it only exercised the
+  post-processor.
+
 ## [1.4.0] — 2026-12-08
 
 `![[script.py]]` now works in notes.
