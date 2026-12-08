@@ -43,11 +43,18 @@ jobs:
             manifest.json
             styles.css
 
-      - name: Create release
+      # Publishing from the web UI before this job runs used to fail the whole
+      # workflow; uploading into an existing release keeps both routes working.
+      - name: Publish release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "${GITHUB_REF#refs/tags/}" \
-            --title "${GITHUB_REF#refs/tags/}" \
-            --notes "See CHANGELOG.md for details." \
-            main.js manifest.json styles.css
+          TAG="${GITHUB_REF#refs/tags/}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" main.js manifest.json styles.css --clobber
+          else
+            gh release create "$TAG" \
+              --title "$TAG" \
+              --notes "See CHANGELOG.md for details." \
+              main.js manifest.json styles.css
+          fi
