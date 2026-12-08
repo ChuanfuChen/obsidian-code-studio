@@ -154,7 +154,6 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 					slider
 						.setLimits(240, 1200, 20)
 						.setValue(this.plugin.settings.embedHeight)
-						.setDynamicTooltip()
 						.onChange(async (value) => {
 							this.plugin.settings.embedHeight = value;
 							await this.plugin.saveSettings();
@@ -216,7 +215,6 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 				slider
 					.setLimits(10, 28, 1)
 					.setValue(this.plugin.settings.fontSize)
-					.setDynamicTooltip()
 					.onChange(async (value) => {
 						this.plugin.settings.fontSize = value;
 						await this.plugin.saveSettings();
@@ -356,7 +354,7 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 			});
 
 		const defaults = interpreterSetting.descEl.createDiv({ cls: "cs-defaults" });
-		defaults.createEl("span", {
+		defaults.createSpan({
 			text: t("Defaults: ", "默认值："),
 		});
 		defaults.createEl("code", {
@@ -370,7 +368,7 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 			.addButton((button) =>
 				button
 					.setButtonText(t("Reset", "恢复默认"))
-					.setWarning()
+					.setDestructive()
 					.onClick(async () => {
 						this.plugin.settings = { ...DEFAULT_SETTINGS };
 						await this.plugin.saveSettings();

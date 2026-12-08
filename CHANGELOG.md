@@ -2,6 +2,33 @@
 
 All notable changes to Code Studio are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.3] — 2026-12-08
+
+Lint-only release. No behaviour change; the code now passes the community review's
+Obsidian rule set without warnings except one documented deferral.
+
+### Changed
+
+- Element creation uses `createDiv` / `createSpan` instead of the generic
+  `createEl("div" | "span", …)`, as the review's `prefer-create-el` rule asks
+  (25 sites).
+- `requestAnimationFrame` goes through `window`, `globalThis` became `window`, and the
+  output pane appends through `activeDocument`, so the view behaves in popout windows.
+- `setDynamicTooltip()` (deprecated, the value is inline now) and `setWarning()`
+  (superseded by `setDestructive()`) are gone from the settings pane.
+- Two `console.info` startup lines removed; the extension summary is only surfaced when
+  something actually conflicts.
+- Regexes in `outline.ts` no longer carry redundant escapes, and two needless `as never`
+  assertions are gone.
+
+### Known
+
+- The settings tab still renders imperatively, so the review's
+  `prefer-setting-definitions` note stays: on Obsidian 1.13+ these options will not be
+  searchable from the global settings search. Adopting the declarative API is planned
+  separately, because the interpreter path editor and the embeds-plus switch depend on
+  runtime state.
+
 ## [1.3.2] — 2026-12-08
 
 First release to pass the community review bot. Behaviour is unchanged; the fixes are

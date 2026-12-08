@@ -217,11 +217,11 @@ export class CodeStudioView extends TextFileView {
 
 		const toolbar = root.createDiv({ cls: "cs-toolbar" });
 		const left = toolbar.createDiv({ cls: "cs-toolbar-left" });
-		this.langBadge = left.createEl("span", { cls: "cs-badge", text: "Plain text" });
-		this.saveState = left.createEl("span", { cls: "cs-save-state", text: "" });
+		this.langBadge = left.createSpan({ cls: "cs-badge", text: "Plain text" });
+		this.saveState = left.createSpan({ cls: "cs-save-state", text: "" });
 
 		const actions = toolbar.createDiv({ cls: "cs-toolbar-actions" });
-		this.cursorState = actions.createEl("span", { cls: "cs-cursor", text: "" });
+		this.cursorState = actions.createSpan({ cls: "cs-cursor", text: "" });
 
 		this.runButton = this.iconButton(actions, "play", t("Run (Ctrl/Cmd+Enter)", "运行（Ctrl/Cmd+Enter）"), () => {
 			void this.run();
@@ -246,8 +246,8 @@ export class CodeStudioView extends TextFileView {
 
 		this.outputWrap = root.createDiv({ cls: "cs-output-wrap" });
 		const outputHead = this.outputWrap.createDiv({ cls: "cs-pane-head" });
-		outputHead.createEl("span", { cls: "cs-pane-title", text: t("Output", "输出") });
-		this.outputStatus = outputHead.createEl("span", { cls: "cs-output-status", text: t("idle", "空闲") });
+		outputHead.createSpan({ cls: "cs-pane-title", text: t("Output", "输出") });
+		this.outputStatus = outputHead.createSpan({ cls: "cs-output-status", text: t("idle", "空闲") });
 		const outputActions = outputHead.createDiv({ cls: "cs-pane-actions" });
 		this.iconButton(outputActions, "eraser", t("Clear output", "清空输出"), () => this.clearOutput());
 		this.iconButton(outputActions, "x", t("Close output", "关闭输出"), () => this.toggleOutput(false));
@@ -413,7 +413,7 @@ export class CodeStudioView extends TextFileView {
 		const kind = previewKindFor(extension);
 		this.previewKind = kind;
 		this.previewHead.empty();
-		this.previewHead.createEl("span", { cls: "cs-pane-title", text: previewLabel(kind) });
+		this.previewHead.createSpan({ cls: "cs-pane-title", text: previewLabel(kind) });
 		const actions = this.previewHead.createDiv({ cls: "cs-pane-actions" });
 		this.iconButton(actions, "refresh-cw", t("Refresh preview", "刷新预览"), () => this.refreshPreview());
 		renderPreview({
@@ -452,8 +452,8 @@ export class CodeStudioView extends TextFileView {
 		if (this.outputLog.textContent && this.outputLog.textContent.length > 400_000) {
 			this.outputLog.setText(this.outputLog.textContent.slice(-200_000));
 		}
-		const span = this.outputLog.createEl("span", { cls: `cs-out-${stream}`, text });
-		this.outputLog.appendChild(document.createTextNode(""));
+		const span = this.outputLog.createSpan({ cls: `cs-out-${stream}`, text });
+		this.outputLog.appendChild(activeDocument.createTextNode(""));
 		span.scrollIntoView({ block: "end" });
 		this.outputLog.scrollTop = this.outputLog.scrollHeight;
 	}

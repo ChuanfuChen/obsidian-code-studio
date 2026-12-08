@@ -35,6 +35,9 @@ globalThis.ResizeObserver = class {
 window.ResizeObserver = globalThis.ResizeObserver;
 
 // --- Obsidian's DOM helpers, which plugins are allowed to rely on ----------
+globalThis.activeDocument = window.document;
+globalThis.activeWindow = window;
+
 const proto = window.HTMLElement.prototype;
 proto.createEl = function (tag, options = {}) {
 	const el = window.document.createElement(tag);
@@ -46,6 +49,9 @@ proto.createEl = function (tag, options = {}) {
 };
 proto.createDiv = function (options = {}) {
 	return this.createEl("div", options);
+};
+proto.createSpan = function (options = {}) {
+	return this.createEl("span", options);
 };
 proto.empty = function () {
 	while (this.firstChild) this.removeChild(this.firstChild);

@@ -120,7 +120,7 @@ class ArchiveEmbeds {
 		this.scan();
 		if (this.scheduled) return;
 		this.scheduled = true;
-		requestAnimationFrame(() => {
+		window.requestAnimationFrame(() => {
 			this.scheduled = false;
 			this.scan();
 		});

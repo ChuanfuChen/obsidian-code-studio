@@ -32,7 +32,7 @@ export interface RunHandle {
 export type ChunkHandler = (stream: "out" | "err", text: string) => void;
 
 function nodeRequire(id: string): unknown {
-	const globals = globalThis as unknown as { require?: (name: string) => unknown };
+	const globals = window as unknown as { require?: (name: string) => unknown };
 	const fromWindow = (window as unknown as { require?: (name: string) => unknown }).require;
 	const req = fromWindow ?? globals.require;
 	if (typeof req !== "function") {
@@ -196,7 +196,7 @@ export function runScript(options: {
 				started: false,
 				error: error.message,
 			});
-		}) as never);
+		}));
 
 		child.on("close", ((code: number | null, signal: string | null) => {
 			finish({
@@ -206,7 +206,7 @@ export function runScript(options: {
 				timedOut,
 				started: true,
 			});
-		}) as never);
+		}));
 
 		if (timeoutSeconds > 0) {
 			timer = window.setTimeout(() => {

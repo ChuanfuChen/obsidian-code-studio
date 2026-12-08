@@ -67,9 +67,7 @@ export default class CodeStudioPlugin extends Plugin {
 		// the saved-page side; Code Studio only does code.
 		this.deferToEmbedsPlus = this.detectEmbedsPlus();
 		if (this.deferToEmbedsPlus) {
-			console.info(
-				"Code Studio: embeds-plus is enabled, so saved pages stay with it (no extension takeover, no embeds).",
-			);
+			// embeds-plus owns the saved-page formats; nothing to register here.
 		} else {
 			this.applyArchiveExtensions();
 		}
@@ -205,8 +203,6 @@ export default class CodeStudioPlugin extends Plugin {
 					.map((ext) => `.${ext}`)
 					.join(", ")}`,
 			);
-		} else {
-			console.info(`Code Studio: ${summary}`);
 		}
 	}
 

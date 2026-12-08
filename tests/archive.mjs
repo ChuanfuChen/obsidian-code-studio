@@ -28,6 +28,9 @@ URL.createObjectURL = (blob) => {
 URL.revokeObjectURL = () => {};
 
 // Obsidian's DOM helpers, as used by the archive view.
+globalThis.activeDocument = dom.window.document;
+globalThis.activeWindow = dom.window;
+
 const proto = dom.window.HTMLElement.prototype;
 proto.createEl = function (tag, options = {}) {
 	const el = dom.window.document.createElement(tag);

@@ -42,6 +42,9 @@ globalThis.ResizeObserver = class {
 };
 
 // Obsidian adds its own DOM helpers to every element; jsdom has none of them.
+globalThis.activeDocument = dom.window.document;
+globalThis.activeWindow = dom.window;
+
 const proto = dom.window.HTMLElement.prototype;
 proto.empty = function () {
 	while (this.firstChild) this.removeChild(this.firstChild);

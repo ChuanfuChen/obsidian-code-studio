@@ -44,13 +44,13 @@ const JVM: Array<[RegExp, string]> = [
 	[/^\s*(?:public\s+|private\s+|protected\s+|internal\s+|open\s+|abstract\s+|final\s+|static\s+|data\s+|sealed\s+)*class\s+([A-Za-z_]\w*)/, "class"],
 	[/^\s*(?:public\s+|private\s+|protected\s+|internal\s+)?interface\s+([A-Za-z_]\w*)/, "interface"],
 	[/^\s*(?:public\s+|private\s+|protected\s+|static\s+|final\s+|override\s+|suspend\s+|async\s+)*fun\s+([A-Za-z_]\w*)/, "fun"],
-	[/^\s*(?:public\s+|private\s+|protected\s+|static\s+|final\s+|abstract\s+|synchronized\s+|override\s+)+[\w<>\[\],\s.]+\s+([A-Za-z_]\w*)\s*\([^;]*\)\s*(?:throws[^{]*)?\{/, "method"],
+	[/^\s*(?:public\s+|private\s+|protected\s+|static\s+|final\s+|abstract\s+|synchronized\s+|override\s+)+[\w<>[\],\s.]+\s+([A-Za-z_]\w*)\s*\([^;]*\)\s*(?:throws[^{]*)?\{/, "method"],
 ];
 
 const C_LIKE: Array<[RegExp, string]> = [
 	[/^\s*(?:typedef\s+)?(?:struct|union|enum)\s+([A-Za-z_]\w*)/, "struct"],
 	[/^\s*(?:class|namespace)\s+([A-Za-z_]\w*)/, "class"],
-	[/^[A-Za-z_][\w:<>\*&\s]*\s+\**([A-Za-z_]\w*)\s*\([^;]*\)\s*\{?\s*$/, "function"],
+	[/^[A-Za-z_][\w:<>*&\s]*\s+\**([A-Za-z_]\w*)\s*\([^;]*\)\s*\{?\s*$/, "function"],
 ];
 
 const GENERIC: Array<[RegExp, string]> = [

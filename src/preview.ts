@@ -81,13 +81,13 @@ function renderJson(container: HTMLElement, content: string): void {
 	try {
 		parsed = JSON.parse(content);
 	} catch (error) {
-		container.createEl("div", {
+		container.createDiv({
 			cls: "cs-preview-empty",
 			text: t("Invalid JSON: ", "JSON 解析失败：") + (error instanceof Error ? error.message : String(error)),
 		});
 		return;
 	}
-	const root = container.createEl("div", { cls: "cs-json" });
+	const root = container.createDiv({ cls: "cs-json" });
 	buildJsonNode(root, parsed, null, 0);
 }
 
@@ -98,14 +98,14 @@ function buildJsonNode(parent: HTMLElement, value: unknown, key: string | null, 
 		const details = parent.createEl("details", { cls: "cs-json-node" });
 		if (depth < 3) details.setAttribute("open", "");
 		const summary = details.createEl("summary", { cls: "cs-json-summary" });
-		if (key !== null) summary.createEl("span", { cls: "cs-json-key", text: key });
-		summary.createEl("span", {
+		if (key !== null) summary.createSpan({ cls: "cs-json-key", text: key });
+		summary.createSpan({
 			cls: "cs-json-count",
 			text: isArray ? `[${entries.length}]` : `{${entries.length}}`,
 		});
-		const children = details.createEl("div", { cls: "cs-json-children" });
+		const children = details.createDiv({ cls: "cs-json-children" });
 		if (entries.length === 0) {
-			children.createEl("span", { cls: "cs-json-count", text: isArray ? "[]" : "{}" });
+			children.createSpan({ cls: "cs-json-count", text: isArray ? "[]" : "{}" });
 		}
 		for (const [childKey, childValue] of entries) {
 			buildJsonNode(children, childValue, childKey, depth + 1);
@@ -113,12 +113,12 @@ function buildJsonNode(parent: HTMLElement, value: unknown, key: string | null, 
 		return;
 	}
 
-	const row = parent.createEl("div", { cls: "cs-json-row" });
-	if (key !== null) row.createEl("span", { cls: "cs-json-key", text: key });
+	const row = parent.createDiv({ cls: "cs-json-row" });
+	if (key !== null) row.createSpan({ cls: "cs-json-key", text: key });
 	const kind =
 		value === null ? "null" : typeof value === "string" ? "string" : typeof value === "number" ? "number" : "boolean";
 	const text = typeof value === "string" ? `"${value}"` : String(value);
-	row.createEl("span", { cls: `cs-json-value is-${kind}`, text });
+	row.createSpan({ cls: `cs-json-value is-${kind}`, text });
 }
 
 function parseDelimited(content: string, delimiter: string): string[][] {
@@ -166,7 +166,7 @@ function parseDelimited(content: string, delimiter: string): string[][] {
 function renderCsv(container: HTMLElement, content: string, tsv: boolean): void {
 	const rows = parseDelimited(content, tsv ? "\t" : ",").filter((r) => r.some((cell) => cell.trim() !== ""));
 	if (rows.length === 0) {
-		container.createEl("div", { cls: "cs-preview-empty", text: t("Nothing to show.", "没有可显示的内容。") });
+		container.createDiv({ cls: "cs-preview-empty", text: t("Nothing to show.", "没有可显示的内容。") });
 		return;
 	}
 
@@ -183,7 +183,7 @@ function renderCsv(container: HTMLElement, content: string, tsv: boolean): void 
 		for (let c = 0; c < columnCount; c++) tr.createEl("td", { text: visible[r][c] ?? "" });
 	}
 	if (rows.length > maxRows) {
-		container.createEl("div", {
+		container.createDiv({
 			cls: "cs-preview-note",
 			text: t(`Showing the first ${maxRows} of ${rows.length} rows.`, `仅显示前 ${maxRows} 行，共 ${rows.length} 行。`),
 		});
@@ -193,7 +193,7 @@ function renderCsv(container: HTMLElement, content: string, tsv: boolean): void 
 function renderOutline(container: HTMLElement, extension: string, content: string, onJump: (line: number) => void): void {
 	const symbols = extractSymbols(extension, content);
 	const lines = content.length === 0 ? 0 : content.split("\n").length;
-	container.createEl("div", {
+	container.createDiv({
 		cls: "cs-preview-note",
 		text: t(
 			`${lines} lines · ${content.length.toLocaleString()} characters · ${symbols.length} symbols`,
@@ -202,7 +202,7 @@ function renderOutline(container: HTMLElement, extension: string, content: strin
 	});
 
 	if (symbols.length === 0) {
-		container.createEl("div", {
+		container.createDiv({
 			cls: "cs-preview-empty",
 			text: t(
 				"No class or function declarations found. This file has no rendered preview.",
@@ -212,12 +212,12 @@ function renderOutline(container: HTMLElement, extension: string, content: strin
 		return;
 	}
 
-	const list = container.createEl("div", { cls: "cs-outline" });
+	const list = container.createDiv({ cls: "cs-outline" });
 	for (const symbol of symbols) {
 		const item = list.createEl("button", { cls: "cs-outline-item" });
-		item.createEl("span", { cls: "cs-outline-kind", text: symbol.kind });
-		item.createEl("span", { cls: "cs-outline-name", text: symbol.name });
-		item.createEl("span", { cls: "cs-outline-line", text: String(symbol.line) });
+		item.createSpan({ cls: "cs-outline-kind", text: symbol.kind });
+		item.createSpan({ cls: "cs-outline-name", text: symbol.name });
+		item.createSpan({ cls: "cs-outline-line", text: String(symbol.line) });
 		item.addEventListener("click", () => onJump(symbol.line));
 	}
 }
