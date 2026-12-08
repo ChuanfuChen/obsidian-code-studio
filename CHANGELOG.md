@@ -2,6 +2,27 @@
 
 All notable changes to Code Studio are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.4.0] — 2026-12-08
+
+`![[script.py]]` now works in notes.
+
+### Added
+
+- Embed code files: `![[script.py]]`, and every other suffix the plugin owns, renders a
+  read-only highlighted block with line numbers, a language badge, a copy button and a
+  button that opens the file in the editor. Reading view and live preview both.
+- `![[script.py#L12-L30]]` shows just that range.
+- Three settings: embed code files (on by default), embed height and the number of
+  lines painted per embed.
+
+### Changed
+
+- The embed is registered through Obsidian's embed registry, so Obsidian builds the
+  container and calls the plugin — no decoration, no DOM guessing. The saved-page
+  post-processor stays as a fallback and now routes code links to the new renderer.
+- Highlighting is static HTML built from the same `@codemirror/lang-*` parsers the
+  editor uses, deliberately not a nested editor instance.
+
 ## [1.3.4] — 2026-12-08
 
 Hotfix for the community review's only remaining error. No behaviour change for users

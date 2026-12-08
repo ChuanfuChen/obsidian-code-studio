@@ -171,6 +171,10 @@ export class Plugin {
 		(this.editorExtensions ??= []).push(extension);
 		return extension;
 	}
+	/** Lifecycle cleanup, run by Obsidian on unload. */
+	register(fn) {
+		(this.cleanups ??= []).push(fn);
+	}
 	registerDomEvent() {}
 	registerInterval() {}
 	async loadData() {

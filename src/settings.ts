@@ -50,6 +50,8 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 						this.plugin.settings.extensions = value;
 						await this.plugin.saveSettings();
 						this.plugin.applyExtensions();
+						this.plugin.applyCodeEmbedExtensions();
+						this.plugin.refreshEmbeds();
 						renderStatus();
 					});
 				area.inputEl.rows = 3;
@@ -97,6 +99,63 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 			}
 		};
 		renderStatus();
+
+		new Setting(containerEl).setName(t("Code embeds", "代码内嵌")).setHeading();
+
+		new Setting(containerEl)
+			.setName(t("Embed code files in notes", "在笔记里内嵌代码文件"))
+			.setDesc(
+				t(
+					"`![[script.py]]` shows the file as a highlighted, read-only block with line numbers, a copy button and a button to open it in the editor. Works for every suffix listed above, in reading view and live preview.",
+					"`![[脚本.py]]` 会在笔记里显示成带行号的高亮只读代码块，附复制按钮和「用编辑器打开」按钮。上面列出的每个后缀都支持，阅读视图与实时预览均可。",
+				),
+			)
+			.addToggle((toggle) =>
+				toggle.setValue(this.plugin.settings.embedCode).onChange(async (value) => {
+					this.plugin.settings.embedCode = value;
+					await this.plugin.saveSettings();
+					this.plugin.applyCodeEmbedExtensions();
+					this.plugin.refreshEmbeds();
+				}),
+			);
+
+		new Setting(containerEl)
+			.setName(t("Embed height (code)", "代码内嵌高度"))
+			.setDesc(
+				t(
+					"Taller files scroll inside the embed instead of pushing the note apart.",
+					"文件再长也在框内滚动，不会把整篇笔记撑开。",
+				),
+			)
+			.addSlider((slider) =>
+				slider
+					.setLimits(160, 1200, 20)
+					.setValue(this.plugin.settings.codeEmbedHeight)
+					.onChange(async (value) => {
+						this.plugin.settings.codeEmbedHeight = value;
+						await this.plugin.saveSettings();
+						this.plugin.refreshEmbeds();
+					}),
+			);
+
+		new Setting(containerEl)
+			.setName(t("Lines painted per embed", "每个内嵌渲染的行数"))
+			.setDesc(
+				t(
+					"Long files are cut off after this many lines with a counter underneath; the whole file is still copied and still opens in the editor.",
+					"过长的文件只渲染前这么多行，下方会显示计数；复制和「打开」仍然针对整个文件。",
+				),
+			)
+			.addSlider((slider) =>
+				slider
+					.setLimits(50, 2000, 50)
+					.setValue(this.plugin.settings.codeEmbedMaxLines)
+					.onChange(async (value) => {
+						this.plugin.settings.codeEmbedMaxLines = value;
+						await this.plugin.saveSettings();
+						this.plugin.refreshEmbeds();
+					}),
+			);
 
 		new Setting(containerEl).setName(t("Saved pages", "网页存档")).setHeading();
 
@@ -375,7 +434,9 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 					this.plugin.settings = { ...DEFAULT_SETTINGS };
 					await this.plugin.saveSettings();
 					this.plugin.applyExtensions();
+					this.plugin.applyCodeEmbedExtensions();
 					this.plugin.refreshViews();
+					this.plugin.refreshEmbeds();
 					new Notice(t("Code Studio settings restored.", "Code Studio 设置已恢复默认。"));
 					this.display();
 				});

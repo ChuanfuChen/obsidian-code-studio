@@ -22,6 +22,7 @@ Obsidian treats unknown extensions as attachments: clicking a `.py` file opens a
 | **Live preview** | HTML and SVG render in a sandboxed iframe; JSON becomes a collapsible tree; CSV/TSV become a table. Every other file gets a symbol outline you can click to jump to the declaration. |
 | **Run and see the output** | Desktop only. Streams stdout/stderr into a panel with the exit code and duration, a Stop button, and a timeout (30 s by default). Nothing is executed until you confirm — and the dialog shows the exact command. |
 | **Saved pages open as pages** | `.webarchive` (Safari), `.mhtml` / `.mht` (Chrome, Edge, Internet Explorer) and `.enex` (Evernote) open in a reader view: the stored images, stylesheets and fonts are inlined into one self-contained document, so a page you saved in 2019 still looks like itself offline. |
+| **Code inside notes** | `![[script.py]]` renders as a highlighted, read-only block with line numbers, a copy button and a button that opens the file in the editor. Every suffix the plugin owns, with `#L12-L30` to show just that range. |
 | **Theme-native colours** | Highlighting uses Obsidian's own `--code-*` variables, so it follows every light and dark theme instead of shipping its own palette. |
 | **Bilingual UI** | Command names, settings and messages follow the interface language (English / 简体中文). |
 | **Offline by design** | No network requests, no telemetry, no bundled binaries. The plugin only reads and writes files in your vault. |
@@ -88,6 +89,23 @@ Add or override any of them in **Settings → Code Studio → Interpreter overri
 ```
 
 The file is saved first, then executed with your user account and the file's folder as the working directory. There is no shell in between, so pipes, redirection and `&&` do not work — put those in a `.sh` file instead. A virtualenv is not detected automatically; point the override at `.venv/bin/python` if you need one.
+
+## Code inside notes
+
+`![[script.py]]` behaves like `![[image.png]]`: the file is painted where you wrote it, in reading view and in live preview.
+
+```
+![[experiment.py]]
+![[experiment.py#L12-L30]]
+```
+
+What you get is a read-only block — the note keeps the cursor, and the editor is still where the file is edited. It carries a language badge, line numbers, a copy button and a pencil that opens the file in Code Studio. Long files scroll inside the embed instead of pushing the note apart, and past a line cap (400 by default) the rest is cut off with a counter underneath — the copy button still copies the whole file.
+
+Two settings shape it: **Embed height (code)** and **Lines painted per embed**. Turning **Embed code files in notes** off restores the plain attachment card; the file still opens in Code Studio from the file explorer.
+
+This is static highlighted HTML, not a second editor nested inside the note. A nested CodeMirror instance is where focus, selection and clipboard start to fight with the note's own editor, and a preview does not need a cursor. Highlighting comes from the same `@codemirror/lang-*` parsers the editor uses, so the colours are exactly what you see after clicking the pencil.
+
+The plain `.json`, `.yaml` and `.xml` cases are worth knowing: they are highlighted like everything else, and `.html` is too — a live rendering of an HTML file is the preview pane's job, which keeps an embed a preview of editable source rather than a third document type.
 
 ## Saved pages
 

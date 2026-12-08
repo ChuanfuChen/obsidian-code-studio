@@ -1,5 +1,5 @@
 /**
- * `![[page.webarchive]]` in live preview.
+ * `![[page.webarchive]]` and `![[script.py]]` in live preview.
  *
  * The trick is to stay out of CodeMirror's way. Obsidian already renders every
  * `![[...]]` as a native `.internal-embed` element in the editor, so this module
@@ -23,6 +23,7 @@ import type { App } from "obsidian";
 import type { Extension } from "@codemirror/state";
 
 import { ARCHIVE_EXTENSIONS } from "./constants";
+import { renderCodeEmbed } from "./code-embed";
 import { renderArchiveEmbed } from "./embed";
 import type CodeStudioPlugin from "./main";
 
@@ -72,14 +73,24 @@ export function attachEmbeds(
 		// Taking it over would mean two iframes fighting for one element.
 		if (element.querySelector(".cs-embed-bar, iframe, .html-embed-iframe-container")) continue;
 		const link = embedLink(element);
-		if (!link || !isArchiveLink(link)) continue;
-		const file = app.metadataCache.getFirstLinkpathDest(link, plugin.currentSourcePath());
+		if (!link) continue;
+		const file = app.metadataCache.getFirstLinkpathDest(
+			link.split("#")[0],
+			plugin.currentSourcePath(),
+		);
 		if (!file) continue;
+		const extension = (file.extension ?? "").toLowerCase();
+		const subpath = link.includes("#") ? `#${link.split("#").slice(1).join("#")}` : "";
 		try {
-			element.addClass("cs-embed-host");
-			disposers.set(element, renderArchiveEmbed(element, app, plugin, file));
+			if (ARCHIVE_EXTENSIONS.includes(extension)) {
+				element.addClass("cs-embed-host");
+				disposers.set(element, renderArchiveEmbed(element, app, plugin, file));
+			} else if (plugin.settings.embedCode && plugin.isCodeFile(file)) {
+				element.addClass("cs-embed-host");
+				disposers.set(element, renderCodeEmbed(element, app, plugin, file, subpath));
+			}
 		} catch (error) {
-			console.error("Code Studio: could not mount saved-page embed", error);
+			console.error("Code Studio: could not mount embed", error);
 		}
 	}
 }

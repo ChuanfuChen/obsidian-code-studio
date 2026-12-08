@@ -324,7 +324,9 @@ await embedsPlusPlugin.onload();
 test("steps aside while embeds-plus is enabled", () => {
 	assert.equal(embedsPlusPlugin.deferToEmbedsPlus, true, "embeds-plus not detected");
 	assert.deepEqual(embedsPlusPlugin.ownedArchiveExtensions, [], "archive suffixes taken anyway");
-	assert.equal(embedsPlusPlugin.editorExtensions, undefined, "an editor extension was added");
+	// Saved pages stay with embeds-plus, but code embeds are ours and still need the
+	// live-preview scanner — exactly one, not two.
+	assert.equal(embedsPlusPlugin.editorExtensions?.length, 1, "the code-embed scanner is missing");
 	assert.equal(embedsPlusPlugin.isArchiveFile({ extension: "webarchive" }), false);
 });
 

@@ -644,3 +644,173 @@
 	line-height: 1.5;
 	color: var(--text-muted);
 }
+
+/* --- Embedded code files ------------------------------------------------ */
+
+.cs-embed-badge {
+	flex: 0 0 auto;
+	padding: 1px 6px;
+	border-radius: var(--radius-s);
+	background: var(--background-modifier-hover);
+	color: var(--text-muted);
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+}
+
+.cs-embed-actions {
+	display: flex;
+	align-items: center;
+	gap: 2px;
+	margin-left: auto;
+}
+
+.cs-embed-actions .cs-embed-button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 22px;
+	height: 22px;
+	padding: 0 3px;
+	background: transparent;
+	border: none;
+	box-shadow: none;
+	color: var(--text-muted);
+}
+
+.cs-embed-actions .cs-embed-button:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+
+.cs-embed-actions .cs-embed-button svg {
+	width: 14px;
+	height: 14px;
+}
+
+/* Overrides the white background the saved-page body wants. */
+.cs-code-body {
+	background: var(--code-background);
+	color: var(--code-normal);
+	overflow: auto;
+	font-family: var(--font-monospace);
+	font-size: var(--code-size, 0.85em);
+	line-height: 1.55;
+	padding: 6px 0;
+}
+
+.cs-code-pre {
+	display: table;
+	min-width: 100%;
+}
+
+.cs-code-line {
+	display: table-row;
+}
+
+.cs-code-ln,
+.cs-code-text {
+	display: table-cell;
+	vertical-align: top;
+}
+
+.cs-code-ln {
+	padding: 0 10px 0 12px;
+	text-align: right;
+	color: var(--text-faint);
+	font-variant-numeric: tabular-nums;
+	user-select: none;
+	white-space: nowrap;
+	border-right: 1px solid var(--background-modifier-border);
+}
+
+.cs-code-text {
+	padding: 0 14px 0 10px;
+	white-space: pre;
+	tab-size: 4;
+}
+
+/* Blank lines still need a row height. */
+.cs-code-text:empty::after {
+	content: "";
+	display: inline-block;
+}
+
+.cs-embed-foot {
+	padding: 4px 10px;
+	background: var(--background-secondary);
+	border-top: 1px solid var(--background-modifier-border);
+	font-size: 11px;
+	color: var(--text-muted);
+}
+
+.cs-is-hidden {
+	display: none;
+}
+
+/* Token colours, mapped onto the same variables the editor's highlight style uses. */
+.cs-code-text .tok-keyword,
+.cs-code-text .tok-controlKeyword,
+.cs-code-text .tok-moduleKeyword,
+.cs-code-text .tok-operatorKeyword,
+.cs-code-text .tok-definitionKeyword {
+	color: var(--code-keyword);
+}
+
+.cs-code-text .tok-string,
+.cs-code-text .tok-special.tok-string,
+.cs-code-text .tok-regexp,
+.cs-code-text .tok-url,
+.cs-code-text .tok-escape,
+.cs-code-text .tok-character {
+	color: var(--code-string);
+}
+
+.cs-code-text .tok-comment,
+.cs-code-text .tok-lineComment,
+.cs-code-text .tok-blockComment,
+.cs-code-text .tok-meta {
+	color: var(--code-comment);
+	font-style: italic;
+}
+
+.cs-code-text .tok-number,
+.cs-code-text .tok-integer,
+.cs-code-text .tok-float,
+.cs-code-text .tok-bool,
+.cs-code-text .tok-atom,
+.cs-code-text .tok-constant {
+	color: var(--code-value);
+}
+
+.cs-code-text .tok-typeName,
+.cs-code-text .tok-className,
+.cs-code-text .tok-namespace,
+.cs-code-text .tok-annotation,
+.cs-code-text .tok-modifier,
+.cs-code-text .tok-tagName {
+	color: var(--code-tag);
+}
+
+.cs-code-text .tok-function,
+.cs-code-text .tok-labelName {
+	color: var(--code-function);
+}
+
+.cs-code-text .tok-propertyName,
+.cs-code-text .tok-attributeName {
+	color: var(--code-property);
+}
+
+.cs-code-text .tok-operator,
+.cs-code-text .tok-punctuation,
+.cs-code-text .tok-separator {
+	color: var(--code-operator);
+}
+
+.cs-code-text .tok-variableName,
+.cs-code-text .tok-name,
+.cs-code-text .tok-propertyDefault {
+	color: var(--code-normal);
+}

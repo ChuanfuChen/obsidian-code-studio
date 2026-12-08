@@ -28,6 +28,12 @@ export interface CodeStudioSettings {
 	embedLivePreview: boolean;
 	/** Height in pixels of an embedded saved page. */
 	embedHeight: number;
+	/** Render `![[script.py]]` as a highlighted, read-only code block. */
+	embedCode: boolean;
+	/** Height in pixels of an embedded code file before it scrolls. */
+	codeEmbedHeight: number;
+	/** Never paint more than this many lines of an embedded file. */
+	codeEmbedMaxLines: number;
 }
 
 export const DEFAULT_EXTENSIONS = [
@@ -73,6 +79,9 @@ export const DEFAULT_SETTINGS: CodeStudioSettings = {
 	embedLivePreview: true,
 	embedWithEmbedsPlus: false,
 	embedHeight: 600,
+	embedCode: true,
+	codeEmbedHeight: 420,
+	codeEmbedMaxLines: 400,
 };
 
 /** Interpreter templates used when the user has not overridden them. */

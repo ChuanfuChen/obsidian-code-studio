@@ -3,6 +3,7 @@ import { forgetArchive } from "./archive-render";
 import { ArchiveView, ARCHIVE_EXTENSIONS } from "./archive-view";
 import { archiveEmbedExtension } from "./embed-cm";
 import { handleArchiveEmbed } from "./embed";
+import { codeEmbedCreator, handleCodeEmbed } from "./code-embed";
 import { VIEW_TYPE_ARCHIVE, VIEW_TYPE_CODE } from "./constants";
 import { t } from "./i18n";
 import { CodeStudioSettingTab } from "./settings";
@@ -49,6 +50,9 @@ export default class CodeStudioPlugin extends Plugin {
 	/** Archive suffixes claimed by someone else, typically embeds-plus. */
 	archiveConflicts: string[] = [];
 
+	/** Code suffixes whose `![[…]]` embed this plugin currently provides. */
+	ownedEmbedExtensions: string[] = [];
+
 	/**
 	 * True when embeds-plus is enabled. It owns the same suffixes and the same
 	 * `![[page.webarchive]]` embed, so Code Studio stays out of the way entirely
@@ -62,6 +66,15 @@ export default class CodeStudioPlugin extends Plugin {
 		this.registerView(VIEW_TYPE_CODE, (leaf: WorkspaceLeaf) => new CodeStudioView(leaf, this));
 		this.registerView(VIEW_TYPE_ARCHIVE, (leaf: WorkspaceLeaf) => new ArchiveView(leaf));
 		this.applyExtensions();
+		this.applyCodeEmbedExtensions();
+		this.register(() => {
+			try {
+				this.getEmbedRegistry()?.unregisterExtensions(this.ownedEmbedExtensions);
+			} catch {
+				/* the registry may already be gone during shutdown */
+			}
+			this.ownedEmbedExtensions = [];
+		});
 
 		// Two plugins cannot both own `.webarchive`. If embeds-plus is running, it keeps
 		// the saved-page side; Code Studio only does code.
@@ -116,13 +129,21 @@ export default class CodeStudioPlugin extends Plugin {
 
 		const embedAllowed =
 			!this.deferToEmbedsPlus || this.settings.embedWithEmbedsPlus;
-		if (this.settings.embedArchives && embedAllowed) {
-			if (this.settings.embedLivePreview) {
-				this.registerEditorExtension(archiveEmbedExtension(this.app, this));
-			}
+		const archiveEmbeds = this.settings.embedArchives && embedAllowed;
+		const codeEmbeds = this.settings.embedCode;
+
+		if (archiveEmbeds) {
 			this.registerMarkdownPostProcessor((element, context) => {
 				handleArchiveEmbed(element, context, this.app, this);
 			});
+		}
+		if (codeEmbeds) {
+			this.registerMarkdownPostProcessor((element, context) => {
+				handleCodeEmbed(element, context, this.app, this);
+			});
+		}
+		if ((archiveEmbeds || codeEmbeds) && this.settings.embedLivePreview) {
+			this.registerEditorExtension(archiveEmbedExtension(this.app, this));
 		}
 
 		this.registerEvent(
@@ -236,6 +257,61 @@ export default class CodeStudioPlugin extends Plugin {
 					.join(", ")}`,
 			);
 		}
+	}
+
+	/**
+	 * Hand Obsidian one embed creator per code suffix.
+	 *
+	 * `Plugin.registerExtensions` only covers opening a file; an embed needs the embed
+	 * registry as well, which is what makes `![[script.py]]` render in reading view and
+	 * in live preview without any DOM scraping. One suffix at a time again, because a
+	 * single already-owned suffix makes the whole batch throw.
+	 */
+	applyCodeEmbedExtensions(): void {
+		const registry = this.getEmbedRegistry();
+		if (!registry) return;
+		const wanted = this.settings.embedCode ? this.getExtensions() : [];
+
+		const stale = this.ownedEmbedExtensions.filter((ext) => !wanted.includes(ext));
+		if (stale.length > 0) {
+			try {
+				registry.unregisterExtensions(stale);
+			} catch (error) {
+				console.warn("Code Studio: could not unregister embeds", error);
+			}
+			this.ownedEmbedExtensions = this.ownedEmbedExtensions.filter((ext) =>
+				wanted.includes(ext),
+			);
+		}
+
+		const creator = codeEmbedCreator(this.app, this);
+		for (const ext of wanted) {
+			if (this.ownedEmbedExtensions.includes(ext)) continue;
+			try {
+				registry.registerExtensions([ext], creator);
+				this.ownedEmbedExtensions.push(ext);
+			} catch (error) {
+				// Another plugin already embeds this suffix. Opening the file still works,
+				// so this is not a conflict worth surfacing.
+				console.warn(`Code Studio: ".${ext}" already has an embed handler`, error);
+			}
+		}
+	}
+
+	/** The embed registry lives on `app` but is not in the typed API surface. */
+	private getEmbedRegistry(): {
+		registerExtensions(extensions: string[], creator: unknown): void;
+		unregisterExtensions(extensions: string[]): void;
+	} | null {
+		const registry = (
+			this.app as unknown as {
+				embedRegistry?: {
+					registerExtensions(extensions: string[], creator: unknown): void;
+					unregisterExtensions(extensions: string[]): void;
+				};
+			}
+		).embedRegistry;
+		return registry && typeof registry.registerExtensions === "function" ? registry : null;
 	}
 
 	/** Is embeds-plus installed *and* enabled right now? */
