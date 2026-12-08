@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, requireApiVersion } from "obsidian";
 import { t } from "./i18n";
 import { DEFAULT_SETTINGS } from "./settings-data";
 import { supportedLanguageLabels } from "./languages";
@@ -364,19 +364,25 @@ export class CodeStudioSettingTab extends PluginSettingTab {
 		new Setting(containerEl).setName(t("About", "关于")).setHeading();
 		new Setting(containerEl)
 			.setName(t("Reset settings", "恢复默认设置"))
-			.setDesc(t("Restore every option on this page to its default value.", "把本页所有选项恢复为默认值。"))
-			.addButton((button) =>
-				button
-					.setButtonText(t("Reset", "恢复默认"))
-					.setDestructive()
-					.onClick(async () => {
-						this.plugin.settings = { ...DEFAULT_SETTINGS };
-						await this.plugin.saveSettings();
-						this.plugin.applyExtensions();
-						this.plugin.refreshViews();
-						new Notice(t("Code Studio settings restored.", "Code Studio 设置已恢复默认。"));
-						this.display();
-					}),
-			);
+			.setDesc(
+				t(
+					"Restore every option on this page to its default value.",
+					"把本页所有选项恢复为默认值。",
+				),
+			)
+			.addButton((button) => {
+				button.setButtonText(t("Reset", "恢复默认")).onClick(async () => {
+					this.plugin.settings = { ...DEFAULT_SETTINGS };
+					await this.plugin.saveSettings();
+					this.plugin.applyExtensions();
+					this.plugin.refreshViews();
+					new Notice(t("Code Studio settings restored.", "Code Studio 设置已恢复默认。"));
+					this.display();
+				});
+				// `setDestructive` arrived in 1.13; older builds get the same red from
+				// the class, so the declared minAppVersion stays honest.
+				if (requireApiVersion("1.13.0")) button.setDestructive();
+				else button.buttonEl.addClass("mod-warning");
+			});
 	}
 }

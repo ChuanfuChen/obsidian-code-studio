@@ -2,6 +2,19 @@
 
 All notable changes to Code Studio are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.3.4] — 2026-12-08
+
+Hotfix for the community review's only remaining error. No behaviour change for users
+on Obsidian 1.13 and later.
+
+### Fixed
+
+- The reset button called `ButtonComponent.setDestructive()`, an API that only exists
+  from Obsidian 1.13, while the manifest still declares `minAppVersion` 1.5.0. The
+  review flagged it as `obsidianmd/no-unsupported-api`. The call is now guarded by
+  `requireApiVersion("1.13.0")`; older builds fall back to the `mod-warning` class,
+  which paints the same red button.
+
 ## [1.3.3] — 2026-12-08
 
 Lint-only release. No behaviour change; the code now passes the community review's

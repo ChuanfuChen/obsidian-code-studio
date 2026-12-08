@@ -215,6 +215,10 @@ export class Setting {
 export const MarkdownRenderer = { render: async () => undefined };
 
 export function setIcon() {}
+/** Every guarded API counts as available here; the guard itself is what we assert. */
+export function requireApiVersion() {
+	return true;
+}
 export function normalizePath(path) {
 	return path;
 }
