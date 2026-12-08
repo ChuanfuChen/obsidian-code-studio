@@ -759,6 +759,7 @@
 }
 
 .cs-code-text .tok-string,
+.cs-code-text .tok-string2,
 .cs-code-text .tok-special.tok-string,
 .cs-code-text .tok-regexp,
 .cs-code-text .tok-url,
@@ -804,13 +805,15 @@
 }
 
 .cs-code-text .tok-operator,
-.cs-code-text .tok-punctuation,
 .cs-code-text .tok-separator {
 	color: var(--code-operator);
 }
 
 .cs-code-text .tok-variableName,
+.cs-code-text .tok-variableName2,
 .cs-code-text .tok-name,
+.cs-code-text .tok-punctuation,
+.cs-code-text .tok-bracket,
 .cs-code-text .tok-propertyDefault {
 	color: var(--code-normal);
 }
